@@ -15,23 +15,28 @@ Before you observe you need to have prepared your observing scripts and chosen y
 2. Observing Preparation
 ========================
 
-2.1 DSS Sessions to Observing Session and Target
+2.1 Coordinate Observing
+------------------------
+When you are the PI of a M2 GBT project, it is your duty to coordinate the tuning and observing. And you are responsible for doing the tuning and observing unless you coordinate with others to do any part of the observing. When your project is scheduled, you will get an email titled "Your GBT project has been scheduled (date of observations) (project code)." Whether you are doing both the tuning and all of the observing or you want to request some help with observing, forward this scheduling email to mustangsz - at - googlegroups - dot - com AND simondicker - at - gmail - dot - com. In this email, say what parts you can cover (tuning, observing, etc.).
+
+2.2 DSS Sessions to Observing Session and Target
 ------------------------------------------------
-When your project is scheduled, you will get an email titled "Your GBT project has been scheduled (date of observations) (project code)." What is scheduled is a DSS session. The DSS sessions are the sessions that you made when you put in a proposal which are typically either one target or a set of targets grouped by RA. In the email below the MUSTANG-2 project DSS session (see red box) that got scheduled was GBT26B-169 - 05 (see green box). 
+As stated above when your project is scheduled, you will get an email titled "Your GBT project has been scheduled (date of observations) (project code)." What is scheduled is a DSS session. The DSS sessions are the sessions that you made when you put in a proposal which are typically either one target or a set of targets grouped by RA. In the email below the MUSTANG-2 project DSS session (see red box) that got scheduled was GBT26B-169 - 05 (see green box). 
 
 .. image:: images/scheduling_email.png
 
-**Determining Observing Session Number**
-The observing session number, is the number of times that the project has been observed. So to determine what the observing session is, simply go to the `M2 observing log page <https://safe.nrao.edu/wiki/bin/view/GB/Pennarray/NewRunNotes>`_ and see what the last observing session was for this project and increment by 1 - that is your observing session number.
+2.2.1 Determining Observing Session Number
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+The observing session number, is the number of times that the project has been observed. So to determine what the observing session do the following: a) ``cd /home/gbtlogs/Rcvr_MBA1_5tuning/`` then do ``ls <project_code>_*`` where the project code is AGBTXXX_XXX (not including the observing session numbers) to see what the last observing session number was for this project, b) ``ls -ltr /home/gbtdata/AGBTXXX_XXX_*``, and c) go to the `M2 observing log page <https://safe.nrao.edu/wiki/bin/view/GB/Pennarray/NewRunNotes>`_ and see what the last observing session was for this project. Hopefully these agree and you can just increment by 1. If not, you will have to piece together what the session number is from these sources.
 
 
-**Determining Observing Target**
-
+2.2.2 Determining Observing Target
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 To determine what target you are observing from the scheduled DSS Session, first determine the DSS session number (see above example). Then go to the `DSS <https://dss.gb.nrao.edu>`_ project page and find that session number under *Project Sessions*. Then look at the coordinates of the source(s) in that session which will tell you which target(s) you will be observing (hopefully the PI has named the targets in a logical way in their catalog). See green box below for the case of the schedule DSS session GBT26B-169 - 05.
 
 .. image:: images/AGBT26B_169_sessions.png
 
-2.2 Observing Log
+2.3 Observing Log
 -----------------
 .. attention::
 
@@ -63,7 +68,7 @@ During observing, you are expected to edit the MUSTANG-2 observing run notes wik
     If you don't have permissions yet to edit the wiki and are observing, you can take notes in a text document and email them to the MUSTANG-2 team afterwards to upload to the wiki for you.
 
 
-2.3 Connect
+2.4 Connect
 -----------
 
 Open and connect to :ref:`VNC session <how-tos/infrastructure/remote-connection:Quick VNC Reference>` or start an XFCE :ref:`FastX session <how-tos/infrastructure/remote-connection:FastX connection>` on ``titania`` or ``ariel`` via FastX.
@@ -73,12 +78,12 @@ Connection Issues?
 The internet at GBO can be intermitent at times. Specifically there are days that the internet goes down for 30-60 seconds at a time quite often. Are you having issues with FastX or your VNC being really laggy? Check `this status page <https://status.gb.nrao.edu/>`__ to see the status of the ssh gateways. See :ref:`these instructions <how-tos/infrastructure/remote-connection:What to do if the GBO network is down/slow>` for FastX and VNC workarounds using Charlottesville to potentially better your connection. 
 
 
-2.4 AstrID 
+2.5 AstrID 
 -----------
 
 Open an AstrID session and navigate to your corresponding MUSTANG-2 project. The MUSTANG-2 instrument team should have already populated your AstrID area with appropriate scripts.
 
-2.5 CLEO
+2.6 CLEO
 --------
 
 The following are suggested CLEO windows to have open during observing:
@@ -125,11 +130,11 @@ The following are suggested CLEO windows to have open during observing:
 
 - Launch → Observer Tools → **Talk and Draw** 
 
-2.6 Checklist if setup was done awhile ago
--------------------------------------------
+2.7 Checklist if setup was done awhile ago
+------------------------------------------
 If the setup (tuning, get data flowing, etc.) was done a while ago (several hours) and there is no other M2 project before you, there are a few things you should check before starting to take data.
 
-2.6.1 Reconnect to Roaches
+2.7.1 Reconnect to Roaches
 ^^^^^^^^^^^^^^^^^^^^^^^^^^
 Over many hours temperature drifts will make the tuning less optimal. Therefore if the tuning was done a while ago (several hours), you need to reconnect to the roaches and check the tuning.
 
@@ -148,11 +153,11 @@ To check the tuning:
 #. If needed (see `examples here <https://safe.nrao.edu/wiki/bin/view/GB/Pennarray/TuningResults>`_),
    run ``um1.fixIQ()`` per roach.
 
-2.6.2 Check that data is flowing
+2.7.2 Check that data is flowing
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-Go to the M2 CLEO manager and check that data is flowing (see how to do this and some fixes if data is not flowing :ref:`here <how-tos/receivers/mustang2/mustang2_setup:4. Check that data is flowing>`). 
+Go to the M2 CLEO manager and check that data is flowing (see how to do this and some fixes if data is not flowing :ref:`here <how-tos/receivers/mustang2/mustang2_setup:3. Check that data is flowing>`). 
 
-2.6.3 Check biases
+2.7.3 Check biases
 ^^^^^^^^^^^^^^^^^^
 If biases were set manually by hand before the observations, check that they are not 0 in the ``Miscelaneous`` tab of the CLEO M2 manager. If they are 0 it means that the manager likely crashed and you'll need to :ref:`references/receivers/mustang2/mustang2_manager:Restart the manager`.
 
@@ -247,7 +252,7 @@ OOF procedure:
 
 .. note::
 
-    You can find documentation on :ref:`how-tos/receivers/mustang2/mustang2_obs:6.3 Some OOF Issues` below.
+    You can find documentation on :ref:`how-tos/receivers/mustang2/mustang2_obs:7.3 Some OOF Issues` below.
 
 3.7 Quick daisy on OOF source
 -----------------------------
@@ -262,6 +267,10 @@ OOF procedure:
 #. Record these values in your observing log
 
 #. It's a good idea to check the time streams (see the :ref:`check time streams section <how-tos/receivers/mustang2/data/mustang2_gui:Checking Time Streams>` for instructions and examples)
+
+.. attention::
+
+    If for some reason you can't bring the m2gui up, you can :ref:`how-tos/receivers/mustang2/data/mustang2_gui:Fit the beam by hand`.
 
 3.8 Quick daisy on secondary calibrator
 ---------------------------------------
@@ -466,50 +475,45 @@ Multiple M2 projects can be scheduled in a single night. If you are observing fo
 
 5.1 Check for Tuning Files
 --------------------------
-Tuning files need to be linked to an observing session. This is done one of two ways either:
-- the tuner includes the second project in the tuning process (put the second observing project/session as a second argument separated by a comma in the tuning process)
-- or if they did not, you will have to create a symlink. 
+Tuning files need to be linked to an observing session for observing to go smoothly. Ideally, the person who tunes included the second project in the tuning process (put the second observing project/session as a second argument separated by a comma in the tuning process) which creates a symlink for the tuning files of this second project to the first project.  
 
-If you are observing for a second project in the night, it is best to communicate with the tuner to make sure they include the second project. But if you didn't, before you start observing check to see if the tuning directory for this second project exists `/home/gbtlogs/Rcvr_MBA1_5tuning/`. If it does not follow the instructions below to create a symlink for the tuning.
-
-Before you begin observing, login to egret as lmonctrl (`ssh lmonctrl@egret.gbt.nrao.edu`) and type:
+Therefore before you start observing, do the following to check that tuning directory is correctly linked for this second project: 
 
 .. code:: bash
 
     cd /home/gbtlogs/Rcvr_MBA1_5tuning/
+    ls -ltr <project_code_*>
+
+If the link does not exist or is wrong, you will need to create a symlink for the tuning of this second project. Log in to egret as lmonctrl (``ssh lmonctrl@egret.gbt.nrao.edu``) and do:
+
+.. code:: bash
+
     ln -s <old_project_session> <new_project_session>
 
 where ``old_project_session`` is the full name of the previous M2 project and ``new_project_session`` is the second M2 project of the night that you are observing for. 
 
-.. warning::
 
-    Be very careful to put in the right project and session ID or this step will not work and you won't get any data. You can ask the previous observer for the old project session ID, or look for it by typing:
-
-    .. code:: bash
-        
-        ls -ltr /home/gbtdata/
-
-    The last modified file will tell you what the most recent project ID was.
-
-5.2 Check data is flowing
--------------------------
-Go to the M2 CLEO manager and check that data is flowing (see how to do this and some fixes if data is not flowing :ref:`here <how-tos/receivers/mustang2/mustang2_setup:4. Check that data is flowing>`). 
-
+5.2 Check Instrument
+--------------------
+Go through all steps listed :ref:`above <how-tos/receivers/mustang2/mustang2_obs:2.7 Checklist if setup was done awhile ago>`). 
 
 5.3 Determine if you need to OOF
 --------------------------------
 At least 15-30 minutes before your observations, you'll need to get a sense of how the beam is doing and if you need to OOF at the beginning of the project. To do this, (a) ask the observer of the previous M2 project via Talk and Draw how the beam is and if they recommend OOFing, and (b) check the observing log of the previous session to see how the beam is doing.
 
-5.4 Configure
--------------
+5.4 Prepare to take control
+---------------------------
+As usual, you should communicate with the operator that you will be observing for X project starting at X time. If you are observing for a previous M2 project AND the next M2 project, you should still let the operator know that you will be the one observing for X project starting at X time. Whether you have been observing for the previous M2 project or are taking over observing at the start of the next M2 project, you need to fill in the information in AstrID as usual. If you are taking over for a previous M2 observer you will have to have the operator put you in the gateway. If you are observing for a previous M2 project, you can remain in the gateway but you need to communicate with the operator as stated earlier.
 
+5.5 Configure
+-------------
 When the observing time for the second project starts, you need run ``1_m2setup`` in AstrID as usual.
 
 .. warning::
    
    Some people think they can skip this step when changing from another MUSTANG-2 run. This is not the case. It's very important to still run ``1_m2setup`` at the beginning of your session.
 
-5.5 Get a Skydip 
+5.6 Get a Skydip 
 ----------------
 You need a skydip at the beginning of this project. 
 
@@ -522,7 +526,7 @@ You can get this skydip one of two ways:
     Note that if you run the stand-alone skydip in the m2gui you will see that scan 1 is a "Track" scan and scan 2 is a "Tip" scan. The skydip is scan 2. You only get one scan when you run the skydip as part of an OOF.
 
 
-5.4 Flux calibrator
+5.7 Flux calibrator
 -------------------
 
 You'll also want to still observe your flux calibrator using the ``m2quickdaisy`` script. 
@@ -531,42 +535,45 @@ You'll also want to still observe your flux calibrator using the ``m2quickdaisy`
 
     This is another thing people think they can skip, but it makes reduction later more difficult. Check the beam with this flux calibrator.
 
+6. Taking over during a session
+===============================
+For long M2 observing sessions, observers will often split observing between several people. If you are taking over for another observer in the middle of an observing session, the hand-off is quite simple. Get online at least 15 minutes before you are to take over and a) fill in the observing information in AstrID (don't increment the session number!!) and b) in some manner communicate with the previous observer about the beam and weather. Then decide between the two of you when you will take over. Once you decide communicate this with the operator, telling them who you are and when you will take over. It is recommended that you do the hand-off during a single scan. Have the previous observer submit a single script, then give up control. Then have the operator give you control and off you go.
     
-6. Observing Troubleshooting
+7. Observing Troubleshooting
 ============================
 
-6.1 MUSTANG-2 Manager
+7.1 MUSTANG-2 Manager
 ---------------------
 See M2 manager documentation and typical issues on the :ref:`mustang2_manager` page.
 
-6.2 You have less detectors than you are expecting
+7.2 You have less detectors than you are expecting
 --------------------------------------------------
-If have less live detectors than expected (usually found through skydip or seeing many detectors missing from map), :ref:`reconnect to the roaches <how-tos/receivers/mustang2/mustang2_obs:2.6.1 Reconnect to Roaches>` and run ``um1.fixIQ()`` in each roach's terminal. 
+If have less live detectors than expected (usually found through skydip or seeing many detectors missing from map), :ref:`reconnect to the roaches <how-tos/receivers/mustang2/mustang2_obs:2.7.1 Reconnect to Roaches>` and run ``um1.fixIQ()`` in each roach's terminal. 
 
 .. attention::
 
     If you change anything about the instrument during an observing session (like bringing detectors back via ``um1.fixIQ()``), when you OOF after those changes, make sure that you take a skydip as a part of AutoOOF (i.e., set calseq=True). More information about the discovery of this procedure `here <https://safe.nrao.edu/wiki/bin/view/GB/Pennarray/OnGbtOps#A_2026_4501_4513>`_.
 
-6.3 Some OOF Issues
+7.3 Some OOF Issues
 -------------------
-If OOF is not working and you are not the first M2 project of the night the tuning setup may be the cause. Check tuning directory for tuning folder/files (see :ref:`instructions <how-tos/receivers/mustang2/mustang2_setup:3. Run startup + tuning script>` at end of this section on how to do this), and if you end up having to make symlink, increment session number and start again. 
+If OOF is not working and you are not the first M2 project of the night the tuning setup may be the cause. Check tuning directory for tuning folder/files (see :ref:`instructions <how-tos/receivers/mustang2/mustang2_setup:2. Run startup + tuning script>` at end of this section on how to do this), and if you end up having to make symlink, increment session number and start again. 
 
 If you can't send corrections and astrid is hung, click around until astrid is live again. If you've had to restart astrid, you should be able to harvest existing solutions by typing in the first scan in the sequence in the little box (the very first, including the skydip if there was one) and clicking different z orders. If that doesn't work, you can try re-solving. You should see the usual things (IDL then python running on the appropriate computers, files in sX-1-db-00(n+1) etc).
 
 If you are doing another OOF after you have messed around with the tuning, make sure you do a skydip with the OOF after you have messed around with the tuning. See `a writeup of such a case here <https://safe.nrao.edu/wiki/bin/view/GB/Pennarray/OnGbtOps#A_2026_4501_4513>`_.
 
 
-7. Closing up for the night
+8. Closing up for the night
 ===========================
 
-7.1 Go offline
+8.1 Go offline
 --------------
 
 In AstrID, go from ``working online`` to ``working offline``:
     - ``File`` → ``Real time mode`` ... → ``work offline``. 
 
 
-7.2 Shutdown M2
+8.2 Shutdown M2
 ---------------
 
 For the shutdown process you can either do this **(a) automatically** or **(b) manually**. For BOTH you need to be in the gateway for MUSTANG-2 (not just the observing gateway). If you are not, you will not be able to execute the script and/or unlock the CLEO M2 manager. To get in the gateway for M2, simply ask the operator, "Could you please put me in the gateway for MUSTANG-2 so that I can shutdown M2?"
@@ -614,7 +621,7 @@ For the shutdown process you can either do this **(a) automatically** or **(b) m
                     between ensuring the cycle is over by the time any observations are likely to come up, yet not so early that 
                     there is no time to work with the receiver in the morning.
 
-7.2.1 Shutdown script troubleshooting
+8.2.1 Shutdown script troubleshooting
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 As of 2025, the shutdown script will sometimes execute but end with the following error
 
@@ -639,18 +646,18 @@ As of 2025, the shutdown script will sometimes execute but end with the followin
     Failed to connect/turn off settings in MUSTANG manager - please check these
     MUSTANG2 is shutdown
 
-Usually what this means is that steps 3 and 4 from the manual shutdown (components have been turned off and the daily cycle parameters have been set), but that the biases have not been set to 0 and the data transmission has not been turned off. If you wait a while you may see the ``DataXinit`` for each roach in the CLEO M2 manager screen slowly turn off, but its best to go ahead and turn them off manually. You will also need to set the biases to 0 manually. To both set the biases to 0 and turn of data transmission, check that you are in the gateway for M2 then follow the instructions for "Manual Shutdown" in :ref:`Shutdown M2 <how-tos/receivers/mustang2/mustang2_obs:7.2 Shutdown M2>` above for numbers 1 and 2. 
+Usually what this means is that steps 3 and 4 from the manual shutdown (components have been turned off and the daily cycle parameters have been set), but that the biases have not been set to 0 and the data transmission has not been turned off. If you wait a while you may see the ``DataXinit`` for each roach in the CLEO M2 manager screen slowly turn off, but its best to go ahead and turn them off manually. You will also need to set the biases to 0 manually. To both set the biases to 0 and turn of data transmission, check that you are in the gateway for M2 then follow the instructions for "Manual Shutdown" in :ref:`Shutdown M2 <how-tos/receivers/mustang2/mustang2_obs:8.2 Shutdown M2>` above for numbers 1 and 2. 
 
 
-7.3 Finish updates to log 
+8.3 Finish updates to log 
 -------------------------
 Finish updates to your observing log. It is best to do this while it is all fresh in your memory.
 
-7.4 Send observing summary to M2 team
+8.4 Send observing summary to M2 team
 -------------------------------------
 Send a short summary of how observing went and a link to the observing log to the M2 instrument team via the google group email address. You can simply just respond to the email thread where observing was coordinated with this information.
 
-7.5 Kill VNC session
+8.5 Kill VNC session
 --------------------
 
 Either kill your FastX session or your VNC session via the terminal.

@@ -35,7 +35,9 @@ Here is an overview of the main applications of ``find_src``:
 
 	Send any requests or bug reports to Simon Dicker. 
 
-Any usage of find_src starts with find_src and *ends* with the target name or location. 
+.. attention::
+
+	Any usage of find_src starts with find_src and **ENDS** with the target name or location. 
 
 1.1 Background of ``find_src``
 ------------------------------
@@ -104,7 +106,7 @@ The base command to make calibrated maps via MIDAS is ``/users/penarray/Public/f
 
 Notes on using ``find_src`` to make calibrated maps via MIDAS:
 	- it uses ``quickm2map.pro``, which is our legacy MIDAS mapmaker
-	- the most impactful parameter(s) are given by the variable ``ffilt``, whose default value is [0.07,49.0]. The principle concern is the first value, which represents the frequency at which the data (TODs) are high-pass filtered. 0.07 Hz is moderate value. You can try to recover larger scale signal by pushing this down to 0.06 or 0.05, but the maps will tend to also have larger noise (and less white noise) by doing this. It is exceedingly rare that below 0.05 is advantageous. To change the default high-pass value to, say, 0.06, you can run ``find_src -m MACS0647* -f 0.06``.
+	- the most impactful parameter(s) are given by the variable ``ffilt``, whose default value is [0.07,49.0]. The principle concern is the first value, which represents the frequency at which the data (TODs) are high-pass filtered. 0.07 Hz is moderate value. You can try to recover larger scale signal by pushing this down to 0.06 or 0.05, but the maps will tend to also have larger noise (and less white noise) by doing this. It is exceedingly rare that below 0.05 is advantageous. To change the default high-pass value to, say, 0.06, you can run ``find_src -m -f 0.06 MACS0647*``.
 	- another impactful parameter can be ``PCA``, whose default value is 3. This indicates the number of principle components which are removed from the TODs. A higher number indicates greater filtering, though the changes are usually not that substantial. There is not a single option that allows the user to change this (easily, directly).
 	- You may also want to run ``find_src -m -N <source_name>``, where the ``N`` will produce additional figures (added to a ``Figures/`` subfolder of the output path) and an ascii (txt) output with a name similar to ``NoisePerScan_MIDAS_0f070-to-49f0Hz_.txt``.  The figures and output may help the user assess data quality beyond what may be previously noted (e.g. regarding scans that crash IDL or that have otherwise been flagged by the MUSTANG-2 team). The user can compile a list of bad scans and supply them with ``find_src -b <file_of_bad_scans>``.
 
@@ -123,7 +125,7 @@ Notes on using ``find_src`` to make calibrated maps via MIDAS:
 3.1.2 Editing MIDAS parameters
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 To change the defaults more broadly, you may wish to make a copy of ``/users/penarray/Public/m2/reduction_scripts/shell_integration/MIDAS_conf.pro`` to an appropriate directory (where you have write permission), and perhaps alter the name as you see fit. For this example, suppose user emoravec copies the configuration module to ``/users/emoravec/MIDAS_emoravec_conf.pro``. After editing parameter values in the copied file, this can be run with find_src as 
-``/users/penarray/Public/m2/reduction_scripts/shell_integration/find_src -m MACS0647* -C /users/emoravec/MIDAS_emoravec_conf.pro``
+``/users/penarray/Public/m2/reduction_scripts/shell_integration/find_src -m -C /users/emoravec/MIDAS_emoravec_conf.pro MACS0647*``
 
 What changes might one make to the configuration file (module)? As above, you could change the values of ``PCA``. Anything 2 or higher is fine. ``PCA=1`` will actually revert to PCA=3 inside quickm2map.pro. This is done largely because PCA=1 should be equivalent to subtracting a common-mode, which is done by setting the input keyword cmsub to anything non-zero (generally just 1). That is, if using ``cmsub``, it’s best to set ``PCA=0`` and ``cmsub=1``. You also have the option to set a polynomial timescale with the variable poltime. By setting ``poltime`` (which only works with cmsub), the polynomial order will be calculated such that variations on the timescale of ``poltime`` should roughly be fitted. It’s suggest that you keep ``poltime`` above the scan period (e.g. ``poltime=30`` corresponds to 30 seconds, and is generally fine. Larger values will correspond to fewer modes being fit and subtracted, i.e. less filtering.)
 

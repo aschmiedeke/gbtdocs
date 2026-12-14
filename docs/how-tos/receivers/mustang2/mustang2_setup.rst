@@ -27,99 +27,119 @@ Detailed M2 instrument team instructions on tuning and biasing that can be used 
 1. Preparation
 --------------
 
-1. Start an observing VNC
+#. Start an observing VNC
 
-2. Ask the operator to put you in the gateway for M2
+#. Ask the operator to put you in the gateway for M2
+
+#. Determine the observing session number for all sessions that you are tuning for.
+
+    To do this, check the scheduling email for the project number do the following: a) ``cd /home/gbtlogs/Rcvr_MBA1_5tuning/`` then do ``ls <project_code>_*`` where the project code is AGBTXXX_XXX (not including the observing session numbers) to see what the last observing session number was for this project, b) ``ls -ltr /home/gbtdata/AGBTXXX_XXX_*``, and c) go to the `M2 observing log page <https://safe.nrao.edu/wiki/bin/view/GB/Pennarray/NewRunNotes>`_ and see what the last observing session was for this project. Hopefully these agree and you can just increment by 1. If not, you will have to piece together what the session number is from these sources.
 
 
-3. Run startup + tuning script
+2. Run startup + tuning script
 ------------------------------
 
-#. **Check that the array is cool and not cycling**
-    Go the CLEO M2 housekeeping tab and check that the array temperature is ~400mK. Also check that the "Cycle State" on the left side of the window is IDLE and not in stages 1-5. If it is in a "stage" this means that it is cycling. If either the temperature of the array is warm or it is cycling, the array is not ready and/or not cool enough for tuning yet. 
+2.1 Check instrument conditions
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Check that the array is cool and not cycling. Go the CLEO M2 housekeeping tab and check that the array temperature is ~400mK. Also check that the "Cycle State" on the left side of the window is IDLE and not in stages 1-5. If it is in a "stage" this means that it is cycling. If either the temperature of the array is warm or it is cycling, the array is not ready and/or not cool enough for tuning yet. 
 
-#. **Run script**
-    .. code:: bash
+2.2 Run tuning script
+^^^^^^^^^^^^^^^^^^^^^
+.. code:: bash
 
-        /users/penarray/Public/startMUSTANG.bash projectCode_sessionNumber
-
-
-    where ``projectCode`` is your proposal number (e.g. ``AGBT18A_014``) and ``sessionNumber`` is your current (AstrID) session number (e.g. ``01``). The session number is **not** the source code from the DSS e-mail. It is very important to get this right or data reduction will fail to pick up the tuning which in turn affects focusing. Check https://safe.nrao.edu/wiki/bin/view/GB/Pennarray/NewRunNotes to see how many sessions have already been observed for this project. 
-
-    .. note:: 
-    
-        It’s important when typing out your session number that the session number has two digits. For example, if this is your 9th session, type out ``AGBTProjectID_09`` **not** ``AGBTProjectID_9``. If you do the latter option then you will not be able to take data correctly.
-
-    .. note:: 
-        If there are to be two MUSTANG-2 projects observed in the coming night, you should include both projects/sessions separated by a comma: 
-
-        ``/users/penarray/Public/startMUSTANG.bash FirstProjectCode_SessionNumber,SecondProjectCode_SessionNumber``
-    
-    See further documentation about ``./startMUSTANG.bash`` at https://safe.nrao.edu/wiki/bin/view/GB/Pennarray/OnGbtOps#Newest_Method_45_25_473_472022 under the "Advanced Usage of startMUSTANG.bash heading" (e.g., how to reconnect to the tuning during observing).
-
-    If you make a mistake and get the session number wrong, after tuning is done it can be corrected by creating soft links in the same way as you do when changing projects. If you’ve accidentally mislabeled your Project ID and session number, ssh to egret using lmonctrl and type this command:
-
-    .. code-block:: bash
-
-        cd /home/gbtlogs/Rcvr_MBA1_5tuning/
-
-    In this directory you should be able to see your projectID and session number. Simply rename it by typing:
-
-    .. code-block:: bash
-
-        mv WRONG_ProjectID_sessionNumber CORRECT_ProjectID_sessionNumber
-
-    This will fix any issues with data acquisition.
-
-#. **Follow process of script**
-    #. The script will ask you if you really want to do this: **Use the arrow keys to select yes**.
-    #. Then it will ask you to **enter the lmonctrl password on egret**
-        .. hint::
-            
-            Ask the M2 instrument team if you don't know it.
-
-    #. Then the script will do the following:
-        #. Log into egret and restart the manager
-
-        #. Telnet into the iboot bar and turn on the roaches, function generator, and HEMTs
-
-        #. Start one xterm as ``lmonctrl@egret`` and one gnome-terminal with 5 tabs running ipython sessions: one general and 4 labeled as M1-4 which tune each roach. Note that sometimes gnome-terminal fails in which case it will bring up seperate x-terms.
-
-        #. During tuning it will ssh into each roach every 5 seconds
-
-        #. After tuning has finished it will bring up the tuning plots
-
-        #. Then it will set the manager into observing mode and check if data are flowing - if not it will attempt to fix this.
-
-    **Troubleshooting**
-        For a list of common problems and solutions see `this section of the M2 OnGbtOps wiki <https://safe.nrao.edu/wiki/bin/view/GB/Pennarray/OnGbtOps#Common_problems_38_solutions>`_. Further, `this tuning results wiki <https://safe.nrao.edu/wiki/bin/view/GB/Pennarray/TuningResults>`_ also lists common issues that come up during the tuning and biasing process.
-
-        .. note::
-
-            The M2 CLEO manager -> *Housekeeping* -> *Status* is typically yellow and says "Warning" and that's ok.
-
-        One common problem is that one of the **roaches is not awake**. In this case you may see an error in the tuning process like this:
-
-          .. image:: images/roach_connection_error.png
-
-        with the main error being "Roach is not connected."
-
-        If one of the roaches will not wake up, first ssh to it:
-
-        .. code-block:: bash
-
-            ssh root@mustangr1-#
-
-        where \# is the roach number. It may take a while for the ssh to go through (several minutes). Once the ssh goes through, in the ipython session for that roach you can redo the tuning by doing the ``um1=startDAQ()`` command. Simply type in um1= and do the up arrow to find the command; you are looking for a command that looks like ``um1=startDAQ(rootdir=rootdir, SaveDir=SaveDir, project=proj, doVNA=False, logLevel=”DEBUG”, tuneKwds=tuneKwds,…)``. If that does not work, you will have to do restart the tuning process using the same project code and session number.
-
-#. **Check the IQ, Flux Ramp, and Phase Response plots output** by the script.
-    See https://safe.nrao.edu/wiki/bin/view/GB/Pennarray/TuningResults for explanations and examples of good and bad tuning results.
-
-#. **If you have tuned for two or more M2 projects, check tuning files**
-    If you have tuned for two or more M2 projects, you should check that the second and/or third tuning directories exist. To do this, `cd /home/gbtlogs/Rcvr_MBA1_5tuning/` then check that the project directories exist. Also check that within the project directories that the ``mustangr1-X`` directories have data within them beyond a ``current_tuning.txt`` file. If the project directories do not exist and/or the ``mustangr1-X`` don't have data, make the project directory a symlink (see directions above) to the first directory that has the tuning in them.
+    /users/penarray/Public/startMUSTANG.bash projectCode_sessionNumber
 
 
-4. Check that data is flowing
+where ``projectCode`` is your proposal number (e.g. ``AGBT18A_014``) and ``sessionNumber`` is your current (AstrID) session number (e.g. ``01``). The session number is **not** the source code from the DSS e-mail. It is very important to get this right or data reduction will fail to pick up the tuning which in turn affects focusing. Check https://safe.nrao.edu/wiki/bin/view/GB/Pennarray/NewRunNotes to see how many sessions have already been observed for this project. 
+
+.. note:: 
+
+    It’s important when typing out your session number that the session number has two digits. For example, if this is your 9th session, type out ``AGBTProjectID_09`` **not** ``AGBTProjectID_9``. If you do the latter option then you will not be able to take data correctly.
+
+.. note:: 
+    If there are to be two MUSTANG-2 projects observed in the coming night, you should include both projects/sessions separated by a comma: 
+
+    ``/users/penarray/Public/startMUSTANG.bash FirstProjectCode_SessionNumber,SecondProjectCode_SessionNumber``
+
+See further documentation about ``./startMUSTANG.bash`` at https://safe.nrao.edu/wiki/bin/view/GB/Pennarray/OnGbtOps#Newest_Method_45_25_473_472022 under the "Advanced Usage of startMUSTANG.bash heading" (e.g., how to reconnect to the tuning during observing).
+
+If you make a mistake and get the session number wrong, after tuning is done it can be corrected by creating soft links in the same way as you do when changing projects. If you’ve accidentally mislabeled your Project ID and session number, ssh to egret using lmonctrl and type this command:
+
+.. code-block:: bash
+
+    cd /home/gbtlogs/Rcvr_MBA1_5tuning/
+
+In this directory you should be able to see your projectID and session number. Simply rename it by typing:
+
+.. code-block:: bash
+
+    mv WRONG_ProjectID_sessionNumber CORRECT_ProjectID_sessionNumber
+
+This will fix any issues with data acquisition.
+
+2.3 Follow script
+^^^^^^^^^^^^^^^^^
+#. The script will ask you if you really want to do this: **Use the arrow keys to select yes**.
+#. Then it will ask you to **enter the lmonctrl password on egret**
+    .. hint::
+        
+        Ask the M2 instrument team if you don't know it.
+
+#. Then the script will do the following:
+    #. Log into egret and restart the manager
+
+    #. Telnet into the iboot bar and turn on the roaches, function generator, and HEMTs
+
+    #. Start one xterm as ``lmonctrl@egret`` and one gnome-terminal with 5 tabs running ipython sessions: one general and 4 labeled as M1-4 which tune each roach. Note that sometimes gnome-terminal fails in which case it will bring up seperate x-terms.
+
+    #. During tuning it will ssh into each roach every 5 seconds
+
+    #. After tuning has finished it will bring up the tuning plots
+
+    #. Then it will set the manager into observing mode and check if data are flowing - if not it will attempt to fix this.
+
+Tuning troubleshooting
+^^^^^^^^^^^^^^^^^^^^^^
+For a list of common problems and solutions see `this section of the M2 OnGbtOps wiki <https://safe.nrao.edu/wiki/bin/view/GB/Pennarray/OnGbtOps#Common_problems_38_solutions>`_. Further, `this tuning results wiki <https://safe.nrao.edu/wiki/bin/view/GB/Pennarray/TuningResults>`_ also lists common issues that come up during the tuning and biasing process.
+
+.. note::
+
+    The M2 CLEO manager -> *Housekeeping* -> *Status* is typically yellow and says "Warning" and that's ok.
+
+One common problem is that one of the **roaches is not awake**. In this case you may see an error in the tuning process like this:
+
+  .. image:: images/roach_connection_error.png
+
+with the main error being "Roach is not connected."
+
+If one of the roaches will not wake up, first ssh to it:
+
+.. code-block:: bash
+
+    ssh root@mustangr1-#
+
+where \# is the roach number. It may take a while for the ssh to go through (several minutes). Once the ssh goes through, in the ipython session for that roach you can redo the tuning by doing the ``um1=startDAQ()`` command. Simply type in um1= and do the up arrow to find the command; you are looking for a command that looks like ``um1=startDAQ(rootdir=rootdir, SaveDir=SaveDir, project=proj, doVNA=False, logLevel=”DEBUG”, tuneKwds=tuneKwds,…)``. If that does not work, you will have to do restart the tuning process using the same project code and session number.
+
+2.4 Check tuning plots
+^^^^^^^^^^^^^^^^^^^^^^
+Check the IQ, Flux Ramp, and Phase Response plots output by the script. See https://safe.nrao.edu/wiki/bin/view/GB/Pennarray/TuningResults for explanations and examples of good and bad tuning results.
+
+If the plots do not pop up in a window, you can view them by hand by doing the following:
+
+#. In a terminal window that is NOT one for a roach or as penarray do ``cd /home/gbtlogs/Rcvr_MBA1_5tuning/``
+
+#. ``ls -lrt``
+
+#. Find the most recent project - lets say its AGBT26B_296_08. Within the project directory there is one folder per roach of the form mustangr1-N. Do an ls on the directory corresponding to the roach of interest. Lets say in this case its roach 3, then you would do ``ls AGBT26B_296_08/mustangr1-3/``.This will list one or more green highlighted directories - each one corresponding to a tuning attempt with a given time stamp associated to it.
+
+#. To view the tuning plots then do ``eog /AGBT26B_296_08/mustangr1-3/tuning_attempt_directory/*.png``
+
+2.5 Check tuning files
+^^^^^^^^^^^^^^^^^^^^^^
+If you have tuned for two or more M2 projects, you should check that the second and/or third tuning directories exist. To do this, `cd /home/gbtlogs/Rcvr_MBA1_5tuning/` then check that the project directories exist. Also check that within the project directories that the ``mustangr1-X`` directories have data within them beyond a ``current_tuning.txt`` file. If the project directories do not exist and/or the ``mustangr1-X`` don't have data, make the project directory a symlink (see directions above) to the first directory that has the tuning in them.
+
+
+3. Check that data is flowing
 -----------------------------
 Go to the Mustang Manager in CLEO. Click the miscellaneous tab, and click the *Locked* on the bottom left of the window to unlock the regular features, then also unlock advanced features by clicking the *Locked* next to *Advanced Features*.
 
@@ -141,7 +161,6 @@ If there is no data flowing in one or more roaches, you have a few potential sol
 .. note:: 
 
     Be sure to lock the Mustang Manager back when you are done to prevent any accidental miss-clicks. You press the same *Locked* buttons as you did in the beginning of this step, only now they will appear as *Unlocked* until you click them again.
-
 
 
 Biasing
@@ -169,46 +188,55 @@ Biasing
     Because we are only able to choose one setting for each roach, hence the attempt to simply maximize the effectiveness of all the channels, usually at the expense of certain channels in that roach.
 
 
-1. Run biasing
---------------
+1. Run biasing script
+---------------------
 
 All previous steps (tuning) can take place in the 1-hour prep before your allotted observing time, i.e. before you are given control of the GBT. However, **biasing must be done on blank sky**, therefore **you must have control of the telescope** for this and all subsequent steps (else just seeing the subreflector/ground spill over). You must be on your own account, logged onto titania or ariel, and also have permission to be in the gateway from the operator.
 
-#. **Run the bias script**
-    .. code:: bash
-   
-        /users/penarray/Public/take_det_bias.bash projectCode_sessionNumber
+Execute bias script
+^^^^^^^^^^^^^^^^^^^
+.. code:: bash
 
-    where ``projectCode_sessionNumber`` is (e.g. ``AGBT18A_014_01``). 
+    /users/penarray/Public/take_det_bias.bash projectCode_sessionNumber
+
+where ``projectCode_sessionNumber`` is (e.g. ``AGBT18A_014_01``). 
+
+.. note:: 
+
+    The bias curve plots and information is stored in ``/home/gbtlogs/Rcvr_MBA1_5tuning/detbias/``. However, for your convenience a symlink has been made: ``/users/penarray/Public/link2detbias``.
+
+Inspect the bias plots
+^^^^^^^^^^^^^^^^^^^^^^
+They are typically referred to as det bias files, as det bias is a shortened way of referring to the determined bias. You will see the speed of data coming going quickly and ‘Det Bias’ (in Misc tab) changing. After waiting a while (5 min or more), you will get a set of graphs.
+
+A good set of biases will look like this:
+
+.. image:: images/03_detbias_good_example.png
+
+You will get 4 sets of graphs like this, one for each roach. This one is for roach D, or roach 4, as shown in the title. 
+
+.. attention::
+
+    See https://safe.nrao.edu/wiki/bin/view/GB/Pennarray/TuningResults for some examples of bad detbias plots.
+
+The solid black lines indicate the AI-decided detbias for each channel. It’s okay to see some of the lines reversed in direction (like in detectors 56 to 59 in this example) however something is wrong with that detector when it doesn’t have that general shape (such as in detector 20-23, or 60-63). Having a couple bad detectors isn’t unheard of, it’s more bothersome if a large percentage of detectors don’t look right.
+
+.. note:: 
+
+    If you do a skydip and there aren't many detectors alive you should check the bias plots in ``/home/gbtlogs/Rcvr_MBA1_5tuning/detbias/`` to see if one or more roaches had an incorrect bias calculated (see https://safe.nrao.edu/wiki/bin/view/GB/Pennarray/TuningResults#Incorrect_bias_curves).
+
+
+Close plots
+^^^^^^^^^^^
+ Close plots when you're done inspecting them
+
+Send Bias values to roaches
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+In the terminal, enter ``Y`` to send bias values to roaches and anything else to ignore calculated values.
     
-    .. note:: 
-
-        The bias curve plots and information is stored in ``/home/gbtlogs/Rcvr_MBA1_5tuning/detbias/``. However, for your convenience a symlink has been made: ``/users/penarray/Public/link2detbias``.
-
-#. **Inspect the bias plots**
-    They are typically referred to as det bias files, as det bias is a shortened way of referring to the determined bias. You will see the speed of data coming going quickly and ‘Det Bias’ (in Misc tab) changing. After waiting a while (5 min or more), you will get a set of graphs.
-
-    A good set of biases will look like this:
-
-    .. image:: images/03_detbias_good_example.png
-
-    You will get 4 sets of graphs like this, one for each roach. This one is for roach D, or roach 4, as shown in the title. See https://safe.nrao.edu/wiki/bin/view/GB/Pennarray/TuningResults for some examples of bad detbias plots.
-
-    The solid black lines indicate the AI-decided detbias for each channel. It’s okay to see some of the lines reversed in direction (like in detectors 56 to 59 in this example) however something is wrong with that detector when it doesn’t have that general shape (such as in detector 20-23, or 60-63). Having a couple bad detectors isn’t unheard of, it’s more bothersome if a large percentage of detectors don’t look right.
-
-    .. note:: 
-
-        If you do a skydip and there aren't many detectors alive you should check the bias plots in ``/home/gbtlogs/Rcvr_MBA1_5tuning/detbias/`` to see if one or more roaches had an incorrect bias calculated (see https://safe.nrao.edu/wiki/bin/view/GB/Pennarray/TuningResults#Incorrect_bias_curves).
-
-
-#. **Close plots**
-    when you're done inspecting them
-
-#. **Send Bias values to roaches**
-    In the terminal, enter ``Y`` to send bias values to roaches and anything else to ignore calculated values.
-    
-#. **Note calculated values**
-    Record the calculated values are (good practice to put them in the log) by checking the Bias values in Misc! Then if the manager crashes, you know what values to re-enter.
+Note calculated values
+^^^^^^^^^^^^^^^^^^^^^^
+Check the Bias values in the Misc tab and record the calculated values are in the observing log. Then if the manager crashes, you know what values to re-enter.
 
 
 2. Short session: Enter biases manually

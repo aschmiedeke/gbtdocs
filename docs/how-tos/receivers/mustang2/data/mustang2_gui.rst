@@ -135,6 +135,10 @@ For tracking the beam, write down the values for ``PEAK_HEIGHT``, ``WIDTHA``, an
 
     Occasionally, one or more detectors may show glitches in their time streams. These faulty detectors appear as artifacts in the maps and can distort the map’s scaling. As a result, the source may appear fainter than it truly is, and this can lead to a poor fit to a point source or even prevent the GUI from fitting the point source altogether. See :ref:`how-tos/receivers/mustang2/data/mustang2_gui:Use crmask to Mask Bad Detectors` on how to mask the bad detector(s).
 
+.. attention::
+
+    If for some reason you can't bring the m2gui up, you can :ref:`how-tos/receivers/mustang2/data/mustang2_gui:Fit the beam by hand`.
+
 Make Science Maps
 =================
 If you would like to make a map of a science scan(s), you can do so by following the same steps as making a map of a calibrator with the following modification
@@ -343,7 +347,6 @@ m2gui Troubleshooting
 
 m2gui Hangs
 -----------
-
 If your m2gui is hanging (won't quit), you will need to kill it and open a new window. To kill the GUI, do the following in a terminal:
 
 .. code:: bash
@@ -366,12 +369,43 @@ Find the PIDs of startm2gui and idl and kill both.
 
 m2gui is slow
 -------------
-
 If m2gui is slow/not working, you can ssh to another computer and start m2idl and the GUI from there.
 
 m2gui is not making maps
 ------------------------
 When you start the m2gui, you need to be in a directory that you have write access to, otherwise the gui will not make maps. It will display scans but will not make maps. If you have this issue, close the GUI and terminal running m2idl, cd to a directory where you have write permissions and restart m2idl and the GUI.
+
+Fit the beam by hand
+--------------------
+If for some reason you can't bring the m2gui up (e.g., if FastX or VNC are not working), you can calculate the beam size by hand through command line ssh. To do this, first startup m2idl. Then enter the following:
+
+.. code-block:: idl
+
+    ;at start - if you get any errors make sure to type retall  
+    setparpipeopts,parproj='AGBT26B_169_05'  
+    summarizeparproj  
+    indexscans,si  
+    sky_dip_scan=3  
+    ;get the calibration  
+    atgain=analyzeskydip(si[sky_dip_scan],resfile=resfile,tau=0.1,/keep)  
+      
+    ;for each qd scan:  
+    ;update scan list
+    indexscans,si   
+    ;optional step to see the list  
+    summarizeparproj
+    ;change to match above summary  
+    beam_scan=7  
+    map=quickm2map([beam_scan],atm=atgain,/cmsub,deglitch=0.,dt=2,roi=1.1,/truemed,/keep,stpskip=1.0,ffilt=[0.03,10],/elxel,mappix=1.,/noplot)
+    ;fit the map  
+    fitmap,map,/noplot  
+    ;if you want to look at the map , plot the map
+    plotmap,map
+
+
+.. note::
+
+    ";" is IDL comments.
 
 GUI Units
 =========
